@@ -1,0 +1,38 @@
+---
+- name: Install Nginx
+  apt:
+    name: nginx
+    state: present
+    update_cache: yes
+
+- name: Remove default Nginx config
+  file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+
+- name: Configure Nginx reverse proxy
+  copy:
+    dest: /etc/nginx/sites-available/todo_proxy.conf
+    content: |
+      server {
+          listen 80;
+
+          location / {
+              proxy_pass http://localhost:3000;
+          }
+
+          location /api {
+              proxy_pass http://localhost:8080;
+          }
+      }
+
+- name: Enable Nginx configuration
+  file:
+    src: /etc/nginx/sites-available/todo_proxy.conf
+    dest: /etc/nginx/sites-enabled/todo_proxy.conf
+    state: link
+
+- name: Restart Nginx
+  service:
+    name: nginx
+    state: restarted

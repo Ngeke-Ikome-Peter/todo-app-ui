@@ -1,0 +1,23 @@
+---
+- name: Deploy Dockerized App
+  hosts: app
+  become: true
+  tasks:
+    - name: Pull backend image
+      command: docker pull derickoflexo/todo-backend:latest
+
+    - name: Pull frontend image
+      command: docker pull derickoflexo/todo-frontend:latest
+
+    - name: Run backend container
+      command: docker run -d --name todo-backend -p 8080:8080 derickoflexo/todo-backend:latest
+      ignore_errors: yes
+
+    - name: Run frontend container
+      command: docker run -d --name todo-frontend -p 3000:3000 derickoflexo/todo-frontend:latest
+      ignore_errors: yes
+
+    - name: Restart Nginx to load new reverse proxy
+      service:
+        name: nginx
+        state: restarted
