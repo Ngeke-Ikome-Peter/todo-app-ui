@@ -1,33 +1,32 @@
-# ===========================
-# Stage 1 — Build the Angular frontend
-# ===========================
-FROM node:18-alpine AS build
+# ------------ STAGE 1: BUILD ANGULAR APP ------------
+FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-# Copy only package files and install dependencies
+# Install deps using package-lock for reproducible builds
 COPY package*.json ./
 RUN npm ci
 
-# Copy the rest of the source code
+# Copy the rest of the app and build
 COPY . .
 
-# Build the app for production
+# Build Angular app in production mode
+# If your angular.json uses a different config name, update this command.
 RUN npm run build -- --configuration production
 
-# ===========================
-# Stage 2 — Serve with Nginx
-# ===========================
-FROM nginx:alpine
+# ------------ STAGE 2: NGINX RUNTIME IMAGE ------------
+FROM nginx:1.27-alpine AS runner
 
-# Copy the built files from the previous stage
-COPY --from=build /app/dist/todo-app-ui /usr/share/nginx/html
+# Remove default Nginx config and add our own (for SPA routing)
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-# Remove default Nginx configuration and add a simple one (optional)
-# COPY nginx.conf /etc/nginx/conf.d/default.conf
+# IMPORTANT:
+# Check "outputPath" in angular.json.
+# Example: "dist/todo-app-ui"
+# Set DIST_DIR to that value if different.
+ARG DIST_DIR=dist/todo-app-ui
+COPY --from=builder /app/${DIST_DIR} /usr/share/nginx/html
 
-# Expose port 80
 EXPOSE 80
 
-# Start Nginx
 CMD ["nginx", "-g", "daemon off;"]
