@@ -1,8 +1,8 @@
 resource "aws_s3_bucket" "terraform_state" {
-  bucket = "${var.project_name}-tf-stat"
+  bucket = "${var.project_name}-tf-state-${var.account_id}"
 
   tags = {
-    Name = "${var.project_name}-tf-stat"
+    Name = "${var.project_name}-tf-state-${var.account_id}"
   }
 }
 
@@ -23,3 +23,4 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "sse" {
     }
   }
 }
+

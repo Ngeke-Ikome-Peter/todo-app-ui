@@ -11,6 +11,12 @@ variable "project_name" {
   default     = "devops-capstone"
 }
 
+# Unique AWS Account ID for bucket naming
+variable "account_id" {
+  description = "AWS account ID used to generate unique S3 bucket names"
+  type        = string
+}
+
 # EC2 configuration
 variable "instance_type" {
   description = "EC2 instance type for app and Jenkins servers"
@@ -42,3 +48,4 @@ variable "public_subnet_cidr" {
   type        = string
   default     = "10.0.1.0/24"
 }
+
